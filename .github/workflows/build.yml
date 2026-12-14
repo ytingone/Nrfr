@@ -68,7 +68,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "21"
+          java-version: "25"
 
       # 设置 Android SDK
       - name: Set up Android SDK
@@ -77,8 +77,8 @@ jobs:
       # 下载替换 android.jar
       - name: Download android.jar
         run: |
-          mkdir -p $ANDROID_HOME/platforms/android-34
-          curl -L https://raw.githubusercontent.com/Reginer/aosp-android-jar/refs/heads/main/android-34/android.jar -o $ANDROID_HOME/platforms/android-34/android.jar
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+          curl -fL https://raw.githubusercontent.com/Reginer/aosp-android-jar/refs/heads/main/android-37/android.jar -o "$ANDROID_HOME/platforms/android-37.0/android.jar"
         shell: bash
 
       # 构建 Android APK
