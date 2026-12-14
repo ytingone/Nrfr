@@ -22,7 +22,10 @@ jobs:
       - name: Get Version Info
         id: version
         run: |
-          VERSION=${GITHUB_REF#refs/tags/}
+          VERSION=${GITHUB_SHA:0:7}
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+              VERSION=$GITHUB_REF_NAME
+          fi
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
 
           if git rev-list --tags --max-count=1 > /dev/null 2>&1; then
@@ -73,11 +76,12 @@ jobs:
       # 设置 Android SDK
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-37.0 build-tools;37.0.0"
 
       # 下载替换 android.jar
       - name: Download android.jar
         run: |
-          sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
           curl -fL https://raw.githubusercontent.com/Reginer/aosp-android-jar/refs/heads/main/android-37/android.jar -o "$ANDROID_HOME/platforms/android-37.0/android.jar"
         shell: bash
 
