@@ -132,20 +132,9 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk nrfr-${{ steps.version.outputs.version }}.apk
         shell: bash
 
-      # 下载 platform-tools
-      - name: Download platform-tools
-        run: |
-          mkdir -p nrfr-client/build/bin/platform-tools
-          if [ "$RUNNER_OS" == "Windows" ]; then
-            curl -L https://dl.google.com/android/repository/platform-tools-latest-windows.zip -o platform-tools.zip
-          elif [ "$RUNNER_OS" == "Linux" ]; then
-            curl -L https://dl.google.com/android/repository/platform-tools-latest-linux.zip -o platform-tools.zip
-          else
-            curl -L https://dl.google.com/android/repository/platform-tools-latest-darwin.zip -o platform-tools.zip
-          fi
-          unzip platform-tools.zip
-          cp -r platform-tools/* nrfr-client/build/bin/platform-tools/
-          rm -rf platform-tools platform-tools.zip
+      # 复制 platform-tools
+      - name: Copy platform-tools
+        run: cp -r "$ANDROID_HOME/platform-tools" nrfr-client/build/bin/
         shell: bash
 
       # 打包发布文件
