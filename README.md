@@ -123,7 +123,7 @@ gradle :app:assembleDebug
 
 生成的 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。
 
-在 GitHub Actions 中手动运行 **Build Android APK** 可下载构建产物。推送 `v*` 标签时，工作流会将 `nrfr-<标签>.apk` 发布到 GitHub Releases。
+在 GitHub Actions 中手动运行 **Build Android APK** 可下载调试版 APK。推送 `v*` 标签时，工作流会构建正式版 APK，签名并验证通过后，将 `nrfr-<标签>.apk` 发布到 GitHub Releases。
 
 ## 🤝 贡献
 
