@@ -113,7 +113,11 @@ Nrfr 通过调用 Android 系统级 API（CarrierConfigLoader）修改系统内�
 
 ## 📦 构建 Android APK
 
-使用 JDK 17、Gradle 8.9 和 Android SDK 34（Build Tools 34.0.0）。项目依赖隐藏 API，构建前请按 [CI 工作流](.github/workflows/build.yml) 的方式在独立的 SDK 目录中替换 Android 34 的 `android.jar`。
+- JDK 17
+- Gradle 8.9
+- Android SDK 34（Build Tools 34.0.0）
+
+项目依赖隐藏 API，构建前请参考 [CI 工作流](.github/workflows/build.yml)，在独立的 SDK 目录中替换 Android 34 的 `android.jar`。
 
 在仓库根目录执行以下命令：
 
@@ -122,8 +126,6 @@ gradle :app:assembleDebug
 ```
 
 生成的 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。
-
-在 GitHub Actions 中手动运行 **Build Android APK** 可下载调试版 APK。推送 `v*` 标签时，工作流会构建正式版 APK，签名并验证通过后，将 `nrfr-<标签>.apk` 发布到 GitHub Releases。
 
 ## 🤝 贡献
 

@@ -18,16 +18,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      # 获取版本号和提交信息
-      - name: Get Version Info
-        id: version
+      # 获取提交信息
+      - name: Generate changelog
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
         run: |
-          VERSION=${GITHUB_SHA:0:7}
-          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
-              VERSION=$GITHUB_REF_NAME
-          fi
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
-
           if git rev-list --tags --max-count=1 > /dev/null 2>&1; then
               LAST_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || git rev-list --max-parents=0 HEAD)
 
@@ -90,34 +84,53 @@ jobs:
           curl -fL https://raw.githubusercontent.com/Reginer/aosp-android-jar/refs/heads/main/android-34/android.jar -o "$ANDROID_HOME/platforms/android-34/android.jar"
         shell: bash
 
-      - name: Build debug APK
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
+      - name: Build APK and read Gradle metadata
+        id: apk
+        shell: bash
         run: |
-          gradle :app:assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk "nrfr-$VERSION.apk"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            variant=debug
+          else
+            variant=release
+          fi
+          gradle ":app:assemble${variant^}"
+
+          dir="app/build/outputs/apk/$variant"
+          element=$(jq -ce '.elements | if length == 1 then .[0] else error("Expected one APK") end' "$dir/output-metadata.json")
+          version_name=$(jq -er '.versionName | strings' <<< "$element")
+          version_code=$(jq -er '.versionCode | numbers' <<< "$element")
+          apk=$(jq -er '.outputFile | strings' <<< "$element")
+          if [[ ! "$version_name" =~ ^[a-zA-Z0-9._+-]+$ || ! "$version_code" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Invalid versionName or versionCode in Gradle output"
+            exit 1
+          fi
+          echo "Built $variant APK: versionName=$version_name versionCode=$version_code"
+
+          name="nrfr-v$version_name"
+          if [[ "$variant" == "debug" ]]; then
+            name+="-debug-${GITHUB_SHA:0:7}"
+            cp "$dir/$apk" "$name.apk"
+          elif [[ "$GITHUB_REF_NAME" != "v$version_name" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the APK version. Expected v$version_name"
+            exit 1
+          else
+            "$ANDROID_HOME/build-tools/34.0.0/zipalign" -p 4 "$dir/$apk" "$RUNNER_TEMP/aligned.apk"
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK for manual builds
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
-          name: nrfr-${{ steps.version.outputs.version }}
-          path: nrfr-${{ steps.version.outputs.version }}.apk
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.name }}.apk
           if-no-files-found: error
-
-      - name: Build release APK
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
-        run: |
-          gradle :app:assembleRelease
-          "$ANDROID_HOME/build-tools/34.0.0/zipalign" -p 4 \
-            app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
 
       - name: Sign and verify release APK
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
         shell: bash
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          APK: ${{ steps.apk.outputs.name }}.apk
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -135,13 +148,13 @@ jobs:
           "$apksigner" sign --ks "$keystore" --ks-type PKCS12 \
             --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEYSTORE_PASSWORD \
-            --out "nrfr-$VERSION.apk" "$RUNNER_TEMP/aligned.apk"
-          "$apksigner" verify --verbose --print-certs "nrfr-$VERSION.apk"
+            --out "$APK" "$RUNNER_TEMP/aligned.apk"
+          "$apksigner" verify --verbose --print-certs "$APK"
 
       - name: Create Release
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: nrfr-${{ steps.version.outputs.version }}.apk
+          files: ${{ steps.apk.outputs.name }}.apk
           fail_on_unmatched_files: true
           body_path: CHANGELOG.md
