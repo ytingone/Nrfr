@@ -5,11 +5,6 @@
   <p>
     <img src="https://img.shields.io/badge/platform-Android-3DDC84?logo=android" alt="Platform">
     <img src="https://img.shields.io/badge/Android-8+-3DDC84?logo=android" alt="Android Version">
-    <img src="https://img.shields.io/badge/Go-1.21+-00ADD8?logo=go" alt="Go Version">
-    <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react" alt="React Version">
-    <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript" alt="TypeScript Version">
-    <img src="https://img.shields.io/badge/Tailwind-3-38B2AC?logo=tailwind-css" alt="Tailwind Version">
-    <img src="https://img.shields.io/badge/Wails-2-000000?logo=wails" alt="Wails Version">
   </p>
 
   <p>
@@ -17,18 +12,19 @@
       <img src="https://img.shields.io/github/forks/Ackites/Nrfr?style=flat" alt="Forks">
       <img src="https://img.shields.io/github/issues/Ackites/Nrfr?style=flat" alt="Issues">
       <img src="https://img.shields.io/github/last-commit/Ackites/Nrfr?style=flat" alt="Last Commit">
-      <img src="https://img.shields.io/github/release/Ackites/Nrfr?style=flat" alt="Release">
-      <img src="https://img.shields.io/github/downloads/Ackites/Nrfr/total?style=flat" alt="Downloads">
+      <a href="https://github.com/ytingone/Nrfr/releases/latest"><img src="https://img.shields.io/github/release/ytingone/Nrfr?style=flat" alt="Release"></a>
+      <img src="https://img.shields.io/github/downloads/ytingone/Nrfr/total?style=flat" alt="Downloads">
       <img src="https://img.shields.io/github/license/Ackites/Nrfr?style=flat" alt="License">
       <img src="https://img.shields.io/badge/Follow-@actkites-1DA1F2?logo=x&style=flat" alt="Follow on X">
   </p>
 
   <div style="display: flex; justify-content: center; align-items: center; gap: 20px; margin: 20px 0;">
-    <img src="docs/images/client.png" alt="快速启动工具界面" width="500">
     <img src="docs/images/app.png" alt="Android 应用界面" width="220">
   </div>
    <br>
 </div>
+
+> 本分支仅维护和发布 [Android APK](https://github.com/ytingone/Nrfr/releases/latest)。桌面端快速启动工具（[nrfr-client](nrfr-client/)）已弃用，源码仅供参考。
 
 Nrfr 是一款强大的 SIM 卡国家码修改工具，无需 Root 权限即可修改 SIM 卡国家码。本项目完全基于 Android 系统原生 API 实现，不依赖
 Xposed、Magisk 等任何第三方框架，仅通过调用系统级接口实现功能。通过修改国家码，你可以：
@@ -97,9 +93,7 @@ Nrfr 通过调用 Android 系统级 API（CarrierConfigLoader）修改系统内�
    - 支持双卡设备，可分别配置
    - 一次修改永久生效，重启后保持
 - 🚀 简单易用
-   - 一键启动工具
-   - 智能检测设备和 SIM 卡状态
-   - 自动安装所需应用
+   - 自动检测 SIM 卡状态
    - 简洁优雅的用户界面
    - 轻量且高效，安装包体积小
 
@@ -112,76 +106,24 @@ Nrfr 通过调用 Android 系统级 API（CarrierConfigLoader）修改系统内�
 
 ## 🚀 快速开始
 
-下载页面有两个文件，一个是含快速启动工具的压缩包，另一个就只是 APK 安装包。**推荐使用快速启动工具**，请按照以下步骤操作：
+1. 在手机上安装 [Shizuku](https://shizuku.rikka.app/zh-hans/download/)，按[官方指南](https://shizuku.rikka.app/zh-hans/guide/setup/)启动服务。
+2. 从[本分支的 Releases 页面](https://github.com/ytingone/Nrfr/releases/latest)下载并安装 `nrfr-*.apk`。
+3. 打开 Nrfr，按提示授予 Shizuku 权限。
+4. 选择要修改的 SIM 卡，设置目标国家码并应用。需要还原时，请使用应用内的还原功能。
 
-1. 准备手机
-    - 启用开发者选项（具体的自己查一下）
-    - 进入开发者选项，开启 USB 调试
-    - 开启 USB 调试（安全设置），如果有就开启
-    - 开启 USB 安装（允许通过 USB 安装应用）
-    - 如果提示未知来源应用安装，请允许从此来源安装
+## 📦 构建 Android APK
 
-2. 连接手机到电脑
-    - 使用数据线将手机连接到电脑
-    - 在手机上允许 USB 调试授权
+使用 JDK 17、Gradle 8.9 和 Android SDK 34（Build Tools 34.0.0）。项目依赖隐藏 API，构建前请按 [CI 工作流](.github/workflows/build.yml) 的方式在独立的 SDK 目录中替换 Android 34 的 `android.jar`。
 
-3. 下载并启动 Nrfr 快速启动工具
-    - 从 Release 页面下载最新版本的快速启动工具
-    - 解压并运行 Nrfr 快速启动工具
-    - 工具会自动检测已连接的设备
-
-4. 安装必要组件
-    - 工具会自动安装 Shizuku 到手机
-    - 按照提示启用 Shizuku
-    - 等待工具自动安装 Nrfr 应用
-
-5. 修改国家码
-    - 在手机上打开 Nrfr 应用
-    - 选择需要修改的 SIM 卡
-    - 设置目标国家码
-    - 应用修改
-
-修改完成后无需重启设备，设置会立即生效并永久保持。如需还原，请使用应用内的还原功能。
-
-## 📦 构建
-
-项目包含两个部分：快速启动工具（桌面端）和手机应用（Android）。
-
-### 快速启动工具 (nrfr-client)
+在仓库根目录执行以下命令：
 
 ```bash
-# 进入客户端目录
-cd nrfr-client
-
-# 安装依赖
-npm install
-
-# 开发模式
-wails dev
-
-# 构建发布版本
-wails build
+gradle :app:assembleDebug
 ```
 
-### Android 应用 (app)
+生成的 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。
 
-```bash
-# 进入 Android 应用目录
-cd app
-
-# 使用 Gradle 构建 Debug 版本
-./gradlew assembleDebug
-```
-
-构建完成后，可以在以下位置找到生成的文件：
-
-- 快速启动工具: `nrfr-client/build/bin/`
-- Android 应用: `app/build/outputs/apk/`
-
-## 📝 依赖项
-
-- [Shizuku](https://shizuku.rikka.app/) - 用于提供特权服务
-- [ADB](https://developer.android.com/tools/adb) - Android 调试桥接
+在 GitHub Actions 中手动运行 **Build Android APK** 可下载构建产物。推送 `v*` 标签时，工作流会将 `nrfr-<标签>.apk` 发布到 GitHub Releases。
 
 ## 🤝 贡献
 

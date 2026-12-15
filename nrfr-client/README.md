@@ -1,4 +1,7 @@
-# README
+# Nrfr desktop client (deprecated)
+
+This fork only maintains and releases the [Android APK](../README.md#-快速开始).
+The desktop client is retained for reference and is no longer built or distributed.
 
 ## About
 
