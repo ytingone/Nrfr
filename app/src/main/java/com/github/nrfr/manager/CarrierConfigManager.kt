@@ -29,16 +29,15 @@ object CarrierConfigManager {
         return simCards
     }
 
+    private fun getCarrierConfigLoader(): ICarrierConfigLoader? {
+        val binder = TelephonyFrameworkInitializer.getTelephonyServiceManager()
+            ?.carrierConfigServiceRegisterer?.get() ?: return null
+        return ICarrierConfigLoader.Stub.asInterface(ShizukuBinderWrapper(binder))
+    }
+
     private fun getCurrentConfig(subId: Int): Map<String, String> {
         try {
-            val carrierConfigLoader = ICarrierConfigLoader.Stub.asInterface(
-                ShizukuBinderWrapper(
-                    TelephonyFrameworkInitializer
-                        .getTelephonyServiceManager()
-                        .carrierConfigServiceRegisterer
-                        .get()
-                )
-            )
+            val carrierConfigLoader = getCarrierConfigLoader() ?: return emptyMap()
             val config = carrierConfigLoader.getConfigForSubId(subId, "com.github.nrfr") ?: return emptyMap()
 
             val result = mutableMapOf<String, String>()
@@ -114,14 +113,7 @@ object CarrierConfigManager {
     }
 
     private fun overrideCarrierConfig(context: Context, subId: Int, bundle: PersistableBundle?): Boolean {
-        val carrierConfigLoader = ICarrierConfigLoader.Stub.asInterface(
-            ShizukuBinderWrapper(
-                TelephonyFrameworkInitializer
-                    .getTelephonyServiceManager()
-                    .carrierConfigServiceRegisterer
-                    .get()
-            )
-        )
+        val carrierConfigLoader = getCarrierConfigLoader() ?: error("运营商配置服务不可用")
         try {
             carrierConfigLoader.overrideConfig(subId, bundle, true)
             return false
